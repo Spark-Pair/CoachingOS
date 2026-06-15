@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { CalendarDays, CheckCircle2, CircleCheckBig, Coffee, QrCode, ScanLine, UsersRound } from 'lucide-react'
+import { CalendarDays, CheckCircle2, CircleCheckBig, Coffee, QrCode, ScanLine, Trash2, UsersRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import ConfirmModal from '../components/common/ConfirmModal'
 import MetricCard from '../components/common/MetricCard'
 import PageHeader from '../components/common/PageHeader'
 import Select from '../components/common/Select'
@@ -31,6 +32,7 @@ function AttendancePage({ auth }) {
   const [summary, setSummary] = useState({ present: 0, absent: 0, leave: 0, total: 0, marked: false, dayOff: false })
   const [dayOff, setDayOff] = useState(false)
   const [marked, setMarked] = useState(false)
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
   const today = getTodayInputValue()
@@ -121,6 +123,25 @@ function AttendancePage({ auth }) {
     }
   }
 
+  async function deleteAttendance() {
+    setIsSaving(true)
+    try {
+      const params = new URLSearchParams({ date: selectedDate, classId: selectedClass })
+      await apiRequest(`/attendance?${params}`, {
+        method: 'DELETE',
+        token: auth.token,
+      })
+      toast.success('Attendance deleted.')
+      setIsDeleteOpen(false)
+      await loadAttendance()
+    } catch (error) {
+      toast.error(error.message)
+      setIsDeleteOpen(false)
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
   return (
     <div className="page-layout">
       <PageHeader
@@ -158,6 +179,15 @@ function AttendancePage({ auth }) {
         isLocked={isSaving || !selectedClass}
         toolbarContent={(
           <div className="attendance-toolbar-controls">
+            <button
+              type="button"
+              className="danger-outline-button"
+              disabled={isBusy || !selectedClass || !marked}
+              onClick={() => setIsDeleteOpen(true)}
+            >
+              <Trash2 size={15} />
+              Delete attendance
+            </button>
             <label className="attendance-date-field">
               <CalendarDays size={15} />
               <input
@@ -244,6 +274,18 @@ function AttendancePage({ auth }) {
           </table>
         )}
       </TablePanel>
+      <ConfirmModal
+        isOpen={isDeleteOpen}
+        title="Delete Attendance"
+        message="Delete all attendance and day-off data for the selected class and date?"
+        confirmLabel="Delete"
+        tone="danger"
+        isConfirming={isSaving}
+        onCancel={() => {
+          if (!isSaving) setIsDeleteOpen(false)
+        }}
+        onConfirm={deleteAttendance}
+      />
     </div>
   )
 }

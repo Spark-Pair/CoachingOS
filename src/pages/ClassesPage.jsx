@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { BookOpen, CircleCheckBig, MoreHorizontal, Pencil, Plus, Power, PowerOff, Users, UsersRound } from 'lucide-react'
+import { BookOpen, CircleCheckBig, MoreHorizontal, Pencil, Plus, Power, PowerOff, Trash2, Users, UsersRound } from 'lucide-react'
 import ClassFormModal from '../components/classes/ClassFormModal'
 import ClassStudentsModal from '../components/classes/ClassStudentsModal'
 import ConfirmModal from '../components/common/ConfirmModal'
@@ -31,6 +31,7 @@ function ClassesPage({ auth }) {
   const [editingClass, setEditingClass] = useState(null)
   const [viewingClass, setViewingClass] = useState(null)
   const [statusTarget, setStatusTarget] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
   const [menuState, setMenuState] = useState({ classItem: null, anchorRect: null })
   const [searchDraft, setSearchDraft] = useState('')
   const [statusDraft, setStatusDraft] = useState('all')
@@ -105,6 +106,26 @@ function ClassesPage({ auth }) {
     } catch (error) {
       toast.error(error.message)
       setStatusTarget(null)
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  async function deleteClass() {
+    if (!deleteTarget) return
+
+    setIsSaving(true)
+    try {
+      await apiRequest(`/classes/${deleteTarget.id}`, {
+        method: 'DELETE',
+        token: auth.token,
+      })
+      toast.success('Class deleted.')
+      setDeleteTarget(null)
+      await loadClasses()
+    } catch (error) {
+      toast.error(error.message)
+      setDeleteTarget(null)
     } finally {
       setIsSaving(false)
     }
@@ -267,6 +288,12 @@ function ClassesPage({ auth }) {
             tone: menuState.classItem.status === 'Active' ? 'danger' : 'success',
             onClick: () => setStatusTarget(menuState.classItem),
           },
+          ...(menuState.classItem.studentCount === 0 ? [{
+            label: 'Delete',
+            icon: Trash2,
+            tone: 'danger',
+            onClick: () => setDeleteTarget(menuState.classItem),
+          }] : []),
         ] : []}
       />
       <ConfirmModal
@@ -281,6 +308,20 @@ function ClassesPage({ auth }) {
           if (!isSaving) setStatusTarget(null)
         }}
         onConfirm={changeStatus}
+      />
+      <ConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        title="Delete Class"
+        message={deleteTarget
+          ? `Delete "${deleteTarget.name}"? This is only allowed when no students are assigned to the class.`
+          : ''}
+        confirmLabel="Delete"
+        tone="danger"
+        isConfirming={isSaving}
+        onCancel={() => {
+          if (!isSaving) setDeleteTarget(null)
+        }}
+        onConfirm={deleteClass}
       />
     </div>
   )

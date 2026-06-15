@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { CircleCheckBig, MoreHorizontal, Pencil, Plus, Power, PowerOff, QrCode, Users, UsersRound } from 'lucide-react'
+import { CircleCheckBig, MoreHorizontal, Pencil, Plus, Power, PowerOff, QrCode, Trash2, Users, UsersRound } from 'lucide-react'
 import ConfirmModal from '../components/common/ConfirmModal'
 import ContextMenu from '../components/common/ContextMenu'
 import FilterDrawer from '../components/common/FilterDrawer'
@@ -40,6 +40,7 @@ function StudentsPage({ auth }) {
   const [editingStudent, setEditingStudent] = useState(null)
   const [qrStudent, setQrStudent] = useState(null)
   const [statusTarget, setStatusTarget] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
   const [menuState, setMenuState] = useState({ student: null, anchorRect: null })
   const [searchDraft, setSearchDraft] = useState('')
   const [classDraft, setClassDraft] = useState('all')
@@ -144,6 +145,26 @@ function StudentsPage({ auth }) {
     } catch (error) {
       toast.error(error.message)
       setStatusTarget(null)
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  async function deleteStudent() {
+    if (!deleteTarget) return
+
+    setIsSaving(true)
+    try {
+      await apiRequest(`/students/${deleteTarget.id}`, {
+        method: 'DELETE',
+        token: auth.token,
+      })
+      toast.success('Student deleted.')
+      setDeleteTarget(null)
+      await loadStudents()
+    } catch (error) {
+      toast.error(error.message)
+      setDeleteTarget(null)
     } finally {
       setIsSaving(false)
     }
@@ -348,6 +369,12 @@ function StudentsPage({ auth }) {
             tone: menuState.student.status === 'Active' ? 'danger' : 'success',
             onClick: () => setStatusTarget(menuState.student),
           },
+          {
+            label: 'Delete',
+            icon: Trash2,
+            tone: 'danger',
+            onClick: () => setDeleteTarget(menuState.student),
+          },
         ] : []}
       />
       <ConfirmModal
@@ -364,6 +391,20 @@ function StudentsPage({ auth }) {
           if (!isSaving) setStatusTarget(null)
         }}
         onConfirm={changeStatus}
+      />
+      <ConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        title="Delete Student"
+        message={deleteTarget
+          ? `Delete "${deleteTarget.name}"? Students with fee records or attendance cannot be deleted.`
+          : ''}
+        confirmLabel="Delete"
+        tone="danger"
+        isConfirming={isSaving}
+        onCancel={() => {
+          if (!isSaving) setDeleteTarget(null)
+        }}
+        onConfirm={deleteStudent}
       />
       <StudentQrModal student={qrStudent} onClose={() => setQrStudent(null)} />
     </div>

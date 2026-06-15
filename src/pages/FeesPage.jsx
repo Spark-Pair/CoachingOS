@@ -312,6 +312,7 @@ function FeesPage({ auth }) {
         message="Are you sure you want to delete this fee record? This will remove it from fee calculations."
         confirmLabel="Delete"
         tone="danger"
+        isConfirming={isSaving}
         onCancel={() => {
           if (!isSaving) setDeleteTarget(null)
         }}
