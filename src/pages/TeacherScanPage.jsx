@@ -3,12 +3,12 @@ import { Camera, CheckCircle2, QrCode, ShieldCheck } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { apiRequest } from '../utils/api'
-import { formatDate } from '../utils/date'
+import { formatDate, getPakistanDateKey } from '../utils/date'
 
 const scanFeedbackCooldownMs = 1000
 
 function getTodayInputValue() {
-  return new Date().toISOString().slice(0, 10)
+  return getPakistanDateKey()
 }
 
 function TeacherScanPage({ auth, mode = 'teacher' }) {
@@ -159,6 +159,16 @@ function TeacherScanPage({ auth, mode = 'teacher' }) {
       if (dayOffBlocked) {
         setCameraReady(false)
         setCameraError('')
+        return
+      }
+      if (!window.isSecureContext) {
+        setCameraReady(false)
+        setCameraError('Camera requires secure HTTPS. Open the app using the secure CoachingOS URL or contact admin.')
+        return
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setCameraReady(false)
+        setCameraError('Camera is unavailable in this browser. Use a browser that supports secure camera access.')
         return
       }
       if (!videoRef.current) return

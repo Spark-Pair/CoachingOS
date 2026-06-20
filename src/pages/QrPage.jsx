@@ -4,6 +4,7 @@ import QRCode from 'qrcode'
 import PanelLoader from '../components/common/PanelLoader'
 import useToast from '../components/common/useToast'
 import { apiRequest } from '../utils/api'
+import { getPakistanDateKey } from '../utils/date'
 
 function studentInitials(name) {
   return String(name || '')
@@ -20,6 +21,17 @@ function drawCenteredText(pdf, text, x, y, maxWidth, options = {}) {
     pdf.text(line, x, y + (index * (options.lineHeight || 5)), { align: 'center' })
   })
   return y + (lines.length * (options.lineHeight || 5))
+}
+
+function buildAttendanceQrPayload(student) {
+  if (!student?.attendanceToken) {
+    throw new Error(`Attendance token is missing for ${student?.name || 'a selected student'}. Run token backfill and reload.`)
+  }
+
+  return JSON.stringify({
+    type: 'coachingos_attendance',
+    token: student.attendanceToken,
+  })
 }
 
 async function buildQrPdf(students) {
@@ -47,7 +59,7 @@ async function buildQrPdf(students) {
     const y = margin + row * (cardHeight + gap)
     const centerX = x + cardWidth / 2
     const student = students[index]
-    const qrDataUrl = await QRCode.toDataURL(student.rollNo, {
+    const qrDataUrl = await QRCode.toDataURL(buildAttendanceQrPayload(student), {
       margin: 1,
       width: 320,
       color: { dark: '#0f172a', light: '#ffffff' },
@@ -70,7 +82,7 @@ async function buildQrPdf(students) {
     drawCenteredText(pdf, `Class: ${student.className || '-'}`, centerX, textY + 1, cardWidth - 8, { lineHeight: 4.2 })
   }
 
-  pdf.save(`student-qr-codes-${new Date().toISOString().slice(0, 10)}.pdf`)
+  pdf.save(`student-qr-codes-${getPakistanDateKey()}.pdf`)
 }
 
 function QrPager({ pagination, isLoading, isLocked }) {

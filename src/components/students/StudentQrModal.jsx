@@ -2,6 +2,15 @@ import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import Modal from '../common/Modal'
 
+function buildAttendanceQrPayload(student) {
+  if (!student?.attendanceToken) return ''
+
+  return JSON.stringify({
+    type: 'coachingos_attendance',
+    token: student.attendanceToken,
+  })
+}
+
 function StudentQrModal({ student, onClose }) {
   const [qrDataUrl, setQrDataUrl] = useState('')
 
@@ -12,7 +21,17 @@ function StudentQrModal({ student, onClose }) {
 
     let isMounted = true
 
-    QRCode.toDataURL(student.rollNo, {
+    const payload = buildAttendanceQrPayload(student)
+    if (!payload) {
+      Promise.resolve().then(() => {
+        if (isMounted) setQrDataUrl('')
+      })
+      return () => {
+        isMounted = false
+      }
+    }
+
+    QRCode.toDataURL(payload, {
       margin: 1,
       width: 260,
       color: { dark: '#0f172a', light: '#ffffff' },
@@ -30,6 +49,7 @@ function StudentQrModal({ student, onClose }) {
   }, [student])
 
   if (!student) return null
+  const hasAttendanceToken = Boolean(student.attendanceToken)
 
   return (
     <Modal
@@ -50,7 +70,9 @@ function StudentQrModal({ student, onClose }) {
     >
       <div className="student-qr-preview">
         <div className="student-qr-art" aria-hidden="true">
-          {qrDataUrl ? <img src={qrDataUrl} alt="" /> : <span className="muted-copy">Generating QR...</span>}
+          {qrDataUrl ? <img src={qrDataUrl} alt="" /> : (
+            <span className="muted-copy">{hasAttendanceToken ? 'Generating secure QR...' : 'Attendance token missing.'}</span>
+          )}
         </div>
       </div>
     </Modal>

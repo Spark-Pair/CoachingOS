@@ -396,7 +396,7 @@ function StudentsPage({ auth }) {
         isOpen={Boolean(deleteTarget)}
         title="Delete Student"
         message={deleteTarget
-          ? `Delete "${deleteTarget.name}"? Students with fee records or attendance cannot be deleted.`
+          ? `Delete "${deleteTarget.name}"? All attendance records for this student will also be deleted. Students with fee records cannot be deleted.`
           : ''}
         confirmLabel="Delete"
         tone="danger"

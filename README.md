@@ -1,16 +1,276 @@
-# React + Vite
+﻿# CoachingOS Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite frontend for CoachingOS, a local coaching center management app with student, class, fee, report, QR card, attendance, and public teacher QR scan flows.
 
-Currently, two official plugins are available:
+This frontend is designed to run in two modes:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Development mode: Vite serves the app on the local network over HTTPS, usually `https://<PC-IP>:5173`.
+- Installed/local app mode: the backend serves the built frontend and API from one origin, usually `https://<PC-IP>:5000` for camera support.
 
-## React Compiler
+## Main Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Admin PIN-based access for management pages.
+- Dashboard, Students, Classes, Fees, Attendance, Reports, Settings.
+- QR card generation for students.
+- Public teacher scan page at `/scan`.
+- Token-based secure attendance QR payloads.
+- PWA files are present, but true mobile PWA install usually requires trusted HTTPS.
+- Relative API path through `/api`, so the app works behind Vite proxy and backend static hosting.
 
-## Expanding the ESLint configuration
+## Teacher QR Attendance Flow
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Teachers do not log in.
+
+1. Admin creates or manages students.
+2. Backend assigns each student a permanent `attendanceToken`.
+3. QR pages encode this payload:
+
+```json
+{
+  "type": "coachingos_attendance",
+  "token": "<student.attendanceToken>"
+}
+```
+
+4. Teacher opens `/scan` from mobile on the same WiFi/LAN.
+5. Teacher scans the QR printed on the student card.
+6. Frontend sends the raw QR payload to `/api/attendance/scan-public`.
+7. Backend finds the active student by token, uses the student's saved class, and marks attendance for Pakistan date.
+
+The frontend does not send class selection for the public teacher flow.
+
+## Important Security Notes
+
+- New QR codes must use `attendanceToken`, not roll number.
+- Do not expose real `.env` secrets in frontend or public files.
+- LAN camera mode uses HTTPS with a local certificate and may show "Not secure" in browsers unless the certificate is trusted.
+- Camera requires HTTPS. CoachingOS backend serves `/scan` over HTTPS for teacher mobiles.
+- Trusted HTTPS can be added later with a real public certificate or a trusted local CA, but it is not the default deployment mode.
+
+## Project Structure
+
+```text
+CoachingOS/
+  public/
+    favicon.svg
+    icons.svg
+    manifest.webmanifest
+    sw.js
+  src/
+    components/
+    hooks/
+    pages/
+      AttendancePage.jsx
+      QrPage.jsx
+      TeacherScanPage.jsx
+    routes/
+    utils/
+      api.js
+      date.js
+  index.html
+  vite.config.js
+  package.json
+```
+
+## Requirements
+
+- Node.js compatible with the current Vite/React toolchain.
+- Backend running on the configured backend port, usually `5000`.
+- MongoDB and backend env configured in `CoachingOSBackend`.
+
+## Install
+
+```powershell
+cd C:\Software\CoachingOS\CoachingOS
+npm install
+```
+
+## Environment
+
+Frontend `.env` may contain:
+
+```env
+VITE_API_URL=/api
+VITE_API_PROXY_TARGET=https://127.0.0.1:5000
+FRONTEND_PORT=5173
+BACKEND_PORT=5000
+```
+
+Recommended values:
+
+- `VITE_API_URL=/api`: keep this relative so dev and installed modes both work.
+- `VITE_API_PROXY_TARGET=https://127.0.0.1:5000`: Vite proxy target for local backend.
+- Do not use `https://127.0.0.1:5000` as the proxy target unless the backend is actually running HTTPS.
+- `FRONTEND_PORT=5173`: Vite dev/preview port.
+- `BACKEND_PORT=5000`: backend port used by Vite config if no explicit proxy target is set.
+
+Do not put MongoDB credentials or JWT secrets in the frontend `.env`.
+
+## Development
+
+Start backend first:
+
+```powershell
+cd C:\Software\CoachingOS\CoachingOSBackend
+npm start
+```
+
+Start frontend:
+
+```powershell
+cd C:\Software\CoachingOS\CoachingOS
+npm run dev
+```
+
+Open on the PC:
+
+```text
+https://127.0.0.1:5173
+```
+
+Open on a teacher mobile on the same WiFi:
+
+```text
+https://<PC-LAN-IP>:5173/scan
+```
+
+If camera is blocked, the mobile browser likely requires trusted HTTPS for camera access.
+
+## Build
+
+```powershell
+npm run build
+```
+
+Output is written to:
+
+```text
+dist/
+```
+
+The local release builder copies this output into the backend installation package as `frontend/`, where Express can serve it.
+
+## Preview
+
+```powershell
+npm run preview
+```
+
+This serves the production build locally on the configured frontend port.
+
+## Lint
+
+```powershell
+npm run lint
+```
+
+## PWA Support
+
+PWA files:
+
+- `public/manifest.webmanifest`
+- `public/sw.js`
+- service worker registration in `src/main.jsx`
+- manifest/theme metadata in `index.html`
+
+The manifest starts the app at `/scan`, making it convenient for teacher devices. Browser install behavior depends on the mobile browser; most mobile browsers require trusted HTTPS for true PWA install.
+
+## QR Code Generation
+
+QR generation is handled in:
+
+- `src/pages/QrPage.jsx`
+- `src/components/students/StudentQrModal.jsx`
+
+Both use the permanent backend-provided `attendanceToken`. Tokens are not generated by the frontend and must not be regenerated during render, page open, app restart, or build.
+
+If a student shows `Attendance token missing`, run the backend backfill:
+
+```powershell
+cd C:\Software\CoachingOS\CoachingOSBackend
+npm run tokens:backfill
+```
+
+## Date Handling
+
+Attendance-related "today" display uses Pakistan date through `src/utils/date.js`.
+
+Backend remains the source of truth for actual attendance date, so public teacher scans are marked using backend `Asia/Karachi` date.
+
+## API Behavior
+
+Frontend calls use `src/utils/api.js`:
+
+```js
+const API_URL = import.meta.env.VITE_API_URL || '/api'
+```
+
+Keep `VITE_API_URL=/api` unless there is a strong reason to use an absolute API URL. Relative `/api` prevents mixed-origin problems and works in:
+
+- Vite dev proxy.
+- Backend-served installed app.
+- Local LAN deployment.
+
+## Common Local Network Setup
+
+1. Find the main PC LAN IP, for example `192.168.1.20`.
+2. Start backend on `0.0.0.0:5000`.
+3. Start frontend dev server on `0.0.0.0:5173`.
+4. Open teacher page on mobile:
+
+```text
+https://192.168.1.20:5173/scan
+```
+
+For installed mode, use:
+
+```text
+https://192.168.1.20:5000/scan
+```
+
+Local HTTPS may show "Not secure" unless the certificate is trusted. Explain this to users and keep the WiFi private.
+
+## Verification Checklist
+
+```powershell
+cd C:\Software\CoachingOS\CoachingOS
+npm run lint
+npm run build
+```
+
+Then confirm:
+
+- `dist/manifest.webmanifest` exists.
+- `dist/sw.js` exists.
+- manifest includes 192 and 512 icons.
+- `/scan` opens.
+- `/scan` shows a clear message if the browser blocks camera access.
+- QR PDF contains token-based QR codes.
+- Scanning a token QR marks attendance through backend.
+
+## Troubleshooting
+
+Camera does not open on mobile:
+
+- Some mobile browsers require trusted HTTPS for camera.
+- Confirm phone and PC are on the same WiFi/LAN.
+- Confirm Windows Firewall allows inbound access to the frontend/backend port.
+
+API requests fail:
+
+- Confirm backend is running.
+- Confirm frontend `.env` has `VITE_API_URL=/api`.
+- Confirm Vite proxy target points to backend.
+- Check backend CORS `CLIENT_ORIGIN` and local dev private-network allowance.
+
+QR scan says student not found:
+
+- Confirm backend token backfill has run.
+- Rebuild/reprint QR cards after token migration.
+- Confirm the student is active.
+
+Build has large chunk warning:
+
+- Current build may warn about large JavaScript chunks because report/PDF dependencies are heavy. This is not a build failure.
+
+

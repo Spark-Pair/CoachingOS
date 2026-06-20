@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">CoachingOS</title>
+  <rect width="512" height="512" rx="112" fill="#0f172a"/>
+  <path fill="#38bdf8" d="M256 91 99 176v160l157 85 157-85V176L256 91Zm0 49 101 55-101 55-101-55 101-55ZM141 236l93 51v82l-93-51v-82Zm230 0v82l-93 51v-82l93-51Z"/>
+  <circle cx="256" cy="256" r="46" fill="#f8fafc"/>
+</svg>

@@ -7,12 +7,13 @@ import PageHeader from '../components/common/PageHeader'
 import Select from '../components/common/Select'
 import TablePanel from '../components/common/TablePanel'
 import { apiRequest } from '../utils/api'
+import { getPakistanDateKey } from '../utils/date'
 import useToast from '../components/common/useToast'
 
 const attendanceStatuses = ['Present', 'Absent', 'Leave']
 
 function getTodayInputValue() {
-  return new Date().toISOString().slice(0, 10)
+  return getPakistanDateKey()
 }
 
 function formatTableDate(date) {
