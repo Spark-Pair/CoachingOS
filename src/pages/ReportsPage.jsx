@@ -31,6 +31,11 @@ const attendanceReports = [
     title: 'Single Student Attendance Report',
     detail: 'Daily attendance for one student within a selected date range.',
   },
+  {
+    id: 'attendance-range',
+    title: 'Students Attendance Report',
+    detail: 'Daily attendance for all students within a date range, optionally filtered by class.',
+  },
 ]
 
 const feeReports = [
@@ -174,6 +179,7 @@ function ReportsPage({ auth }) {
     absentees: { date: today, classIds: [] },
     present: { date: today, classIds: [] },
     'student-attendance': { studentId: '', dateFrom: getMonthStartValue(), dateTo: today },
+    'attendance-range': { dateFrom: getMonthStartValue(), dateTo: today, classIds: [] },
   })
   const [attendanceDraft, setAttendanceDraft] = useState(attendanceFilters.absentees)
   const [feeFilters, setFeeFilters] = useState({
@@ -223,6 +229,9 @@ function ReportsPage({ auth }) {
     const filters = attendanceFilters[reportId]
     if (reportId === 'student-attendance') {
       return [Boolean(filters.studentId), Boolean(filters.dateFrom), Boolean(filters.dateTo)].filter(Boolean).length
+    }
+    if (reportId === 'attendance-range') {
+      return [Boolean(filters.dateFrom), Boolean(filters.dateTo), filters.classIds.length > 0].filter(Boolean).length
     }
     return [Boolean(filters.date), filters.classIds.length > 0].filter(Boolean).length
   }
@@ -316,6 +325,12 @@ function ReportsPage({ auth }) {
         path: `/reports/attendance/${reportId}.xlsx`,
         params: reportId === 'student-attendance'
           ? filters
+          : reportId === 'attendance-range'
+            ? {
+              dateFrom: filters.dateFrom,
+              dateTo: filters.dateTo,
+              ...(filters.classIds.length ? { classIds: filters.classIds.join(',') } : {}),
+            }
           : {
             date: filters.date,
             ...(filters.classIds.length ? { classIds: filters.classIds.join(',') } : {}),
@@ -382,6 +397,10 @@ function ReportsPage({ auth }) {
       setStudentFilters(next)
     } else if (filterTarget === 'student-attendance') {
       const next = { studentId: '', dateFrom: getMonthStartValue(), dateTo: today }
+      setAttendanceDraft(next)
+      setAttendanceFilters((current) => ({ ...current, [filterTarget]: next }))
+    } else if (filterTarget === 'attendance-range') {
+      const next = { dateFrom: getMonthStartValue(), dateTo: today, classIds: [] }
       setAttendanceDraft(next)
       setAttendanceFilters((current) => ({ ...current, [filterTarget]: next }))
     } else if (filterTarget === 'student-ledger') {
@@ -516,6 +535,8 @@ function ReportsPage({ auth }) {
       <FilterDrawer
         title={filterTarget === 'student-attendance'
           ? 'Student Attendance Filters'
+          : filterTarget === 'attendance-range'
+            ? 'Attendance Range Filters'
           : filterTarget === 'student-ledger'
             ? 'Student Ledger Filters'
             : 'Report Filters'}
@@ -566,6 +587,24 @@ function ReportsPage({ auth }) {
               <span>Date To</span>
               <input type="date" max={today} value={attendanceDraft.dateTo} onChange={(event) => setAttendanceDraft((current) => ({ ...current, dateTo: event.target.value }))} />
             </label>
+          </>
+        ) : filterTarget === 'attendance-range' ? (
+          <>
+            <label className="drawer-field">
+              <span>Date From</span>
+              <input type="date" max={today} value={attendanceDraft.dateFrom} onChange={(event) => setAttendanceDraft((current) => ({ ...current, dateFrom: event.target.value }))} />
+            </label>
+            <label className="drawer-field">
+              <span>Date To</span>
+              <input type="date" max={today} value={attendanceDraft.dateTo} onChange={(event) => setAttendanceDraft((current) => ({ ...current, dateTo: event.target.value }))} />
+            </label>
+            <MultiSelect
+              label="Classes"
+              options={classOptions.map((classItem) => ({ label: classItem.name, value: classItem.id }))}
+              values={attendanceDraft.classIds}
+              onChange={(classIds) => setAttendanceDraft((current) => ({ ...current, classIds }))}
+              placeholder="All classes"
+            />
           </>
         ) : filterTarget === 'student-ledger' ? (
           <>
