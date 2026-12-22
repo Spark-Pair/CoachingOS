@@ -225,6 +225,7 @@ function StudentsPage({ auth }) {
               <th>Class</th>
               <th>Group</th>
               <th>Monthly fee</th>
+              <th>Current balance</th>
               <th>Joining date</th>
               <th>Status</th>
               <th>Actions</th>
@@ -233,7 +234,7 @@ function StudentsPage({ auth }) {
           <tbody>
             {!isLoading && studentRows.length === 0 ? (
               <tr>
-                <td colSpan={11} className="empty-table-copy">No students match these filters.</td>
+                <td colSpan={12} className="empty-table-copy">No students match these filters.</td>
               </tr>
             ) : null}
             {!isLoading && studentRows.map((student, index) => (
@@ -256,6 +257,7 @@ function StudentsPage({ auth }) {
                 <td>{student.className}</td>
                 <td>{student.group || '-'}</td>
                 <td>Rs {student.monthlyFee.toLocaleString()}</td>
+                <td>{student.currentBalance > 0 ? `Rs ${student.currentBalance.toLocaleString()}` : '-'}</td>
                 <td>{formatTableDate(student.joiningDate)}</td>
                 <td><StatusPill value={student.status} /></td>
                 <td>
