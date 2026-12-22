@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   LogOut,
   QrCode,
+  ReceiptText,
   Settings,
   Users,
 } from 'lucide-react'
@@ -21,6 +22,7 @@ const navigation = [
   { to: '/attendance', label: 'Attendance', icon: ClipboardCheck },
   { to: '/classes', label: 'Classes', icon: BookOpenText },
   { to: '/fees', label: 'Fees', icon: CreditCard },
+  { to: '/fee-vouchers', label: 'Fee Vouchers', icon: ReceiptText },
   { to: '/reports', label: 'Reports', icon: ChartColumn },
   { to: '/qr', label: 'QR Cards', icon: QrCode },
   { to: '/settings', label: 'Settings', icon: Settings },

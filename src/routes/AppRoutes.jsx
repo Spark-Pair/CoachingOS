@@ -7,6 +7,7 @@ import AttendancePage from '../pages/AttendancePage'
 import ClassesPage from '../pages/ClassesPage'
 import DashboardPage from '../pages/DashboardPage'
 import FeesPage from '../pages/FeesPage'
+import FeeVouchersPage from '../pages/FeeVouchersPage'
 import PinPage from '../pages/PinPage'
 import QrPage from '../pages/QrPage'
 import ReportsPage from '../pages/ReportsPage'
@@ -78,6 +79,16 @@ function AppRoutes() {
           <ProtectedRoute auth={auth}>
             <AdminLayout auth={auth}>
               <FeesPage auth={auth} />
+            </AdminLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/fee-vouchers"
+        element={
+          <ProtectedRoute auth={auth}>
+            <AdminLayout auth={auth}>
+              <FeeVouchersPage auth={auth} />
             </AdminLayout>
           </ProtectedRoute>
         }

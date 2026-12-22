@@ -1,0 +1,247 @@
+.fee-voucher-print-plan {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 17px;
+  border: 1px solid var(--border, #e2e8ec);
+  border-radius: 16px;
+  background: linear-gradient(110deg, #fff 0%, #f7fbfa 100%);
+}
+
+.fee-voucher-plan-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--accent-soft, #d7faf3);
+  color: var(--accent-strong, #0b5e58);
+}
+
+.fee-voucher-plan-copy {
+  display: grid;
+  min-width: 180px;
+  gap: 3px;
+  flex: 1;
+}
+
+.fee-voucher-plan-copy strong {
+  color: var(--color-text-primary, #12202b);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.fee-voucher-plan-copy span {
+  color: var(--color-text-secondary, #5f6f7b);
+  font-size: 12px;
+}
+
+.fee-voucher-copy-key {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 16px;
+  border-left: 1px solid var(--border, #e2e8ec);
+}
+
+.fee-voucher-copy-key span,
+.fee-voucher-cut-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-secondary, #5f6f7b);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.fee-voucher-copy-key i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.fee-voucher-copy-key .office { background: #111827; }
+.fee-voucher-copy-key .receiver { background: #4b5563; }
+.fee-voucher-copy-key .student { background: #9ca3af; border: 1px solid #374151; }
+
+.fee-voucher-cut-note {
+  padding-left: 14px;
+  border-left: 1px solid var(--border, #e2e8ec);
+}
+
+.fee-voucher-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(180px, 1fr));
+  gap: 14px 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line, #e2e8f0);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+}
+
+.fee-voucher-controls > label,
+.fee-voucher-search > div {
+  display: grid;
+  gap: 7px;
+}
+
+.fee-voucher-controls > label > span {
+  color: var(--muted, #64748b);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.fee-voucher-controls input,
+.fee-voucher-controls select,
+.fee-voucher-search > div {
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--line, #dbe2ea);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink, #0f172a);
+  font: inherit;
+}
+
+.fee-voucher-controls select {
+  min-height: 40px;
+  padding: 0 11px;
+}
+
+.fee-voucher-selection {
+  overflow: hidden;
+}
+
+.fee-voucher-selection-head,
+.fee-voucher-selection-head > div,
+.fee-voucher-selection-foot {
+  display: flex;
+  align-items: center;
+}
+
+.fee-voucher-selection-head {
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--line, #e2e8f0);
+}
+
+.fee-voucher-selection-head > div {
+  gap: 9px;
+  color: #64748b;
+}
+
+.fee-voucher-selection-head strong {
+  color: #0f172a;
+}
+
+.fee-voucher-selection-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.drawer-checkbox-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 2px;
+  color: var(--color-text-secondary, #5f6f7b);
+  font-size: 13px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.drawer-checkbox-field input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 2px 0 0;
+  accent-color: var(--accent, #0f766e);
+}
+
+.fee-voucher-table-scroll {
+  overflow-x: auto;
+}
+
+.fee-voucher-selection-table {
+  min-width: 1040px;
+}
+
+.fee-voucher-selection-table td small {
+  display: block;
+  margin-top: 3px;
+  color: #758196;
+}
+
+.fee-voucher-selection-table tr.is-selected {
+  background: #f4f8ff;
+}
+
+.fee-voucher-amount-input {
+  width: 94px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid #dbe2ea;
+  border-radius: 7px;
+  color: #172033;
+  background: #fff;
+}
+
+.fee-voucher-selection-foot {
+  justify-content: space-between;
+  gap: 15px;
+  padding: 13px 18px;
+  border-top: 1px solid var(--line, #e2e8f0);
+  color: #758196;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .fee-voucher-print-plan {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .fee-voucher-plan-copy {
+    min-width: calc(100% - 55px);
+  }
+
+  .fee-voucher-copy-key {
+    margin-left: 54px;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .fee-voucher-cut-note {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .fee-voucher-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fee-voucher-selection-foot {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 560px) {
+  .fee-voucher-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fee-voucher-selection-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .fee-voucher-selection-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
